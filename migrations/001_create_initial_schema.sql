@@ -263,28 +263,14 @@ ALTER TABLE public.email_templates ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Users can read own profile" ON public.profiles
   FOR SELECT USING (auth.uid() = id);
 
--- Admins can read all profiles
-CREATE POLICY "Admins can read all profiles" ON public.profiles
-  FOR SELECT USING (
-    EXISTS (
-      SELECT 1 FROM public.profiles
-      WHERE id = auth.uid() AND role IN ('admin', 'super_admin')
-    )
-  );
-
 -- Users can update their own profile
 CREATE POLICY "Users can update own profile" ON public.profiles
   FOR UPDATE USING (auth.uid() = id)
   WITH CHECK (auth.uid() = id);
 
--- Super admins can update any profile
-CREATE POLICY "Super admins can update any profile" ON public.profiles
-  FOR UPDATE USING (
-    EXISTS (
-      SELECT 1 FROM public.profiles
-      WHERE id = auth.uid() AND role = 'super_admin'
-    )
-  );
+-- Users can insert their own profile
+CREATE POLICY "Users can insert own profile" ON public.profiles
+  FOR INSERT WITH CHECK (auth.uid() = id);
 
 -- ============================================================================
 -- 7.2 PACKAGES POLICIES

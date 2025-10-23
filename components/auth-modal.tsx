@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import { Button } from '@/components/ui/button';
 import { X } from 'lucide-react';
@@ -12,6 +13,7 @@ interface AuthModalProps {
 }
 
 export function AuthModal({ isOpen, onClose, initialMode = 'signin' }: AuthModalProps) {
+  const router = useRouter();
   const [mode, setMode] = useState<'signin' | 'signup'>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -19,27 +21,63 @@ export function AuthModal({ isOpen, onClose, initialMode = 'signin' }: AuthModal
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  const { signIn, signUp } = useAuth();
+  const { signIn, signUp, profile, isAdmin } = useAuth();
+
+  // Sync mode with initialMode when it changes
+  useEffect(() => {
+    console.log('[AuthModal] initialMode changed:', initialMode);
+    setMode(initialMode);
+  }, [initialMode]);
+
+  // Handle modal open/close
+  useEffect(() => {
+    console.log('[AuthModal] Modal state changed:', { isOpen, mode, initialMode });
+  }, [isOpen, mode, initialMode]);
+
+  // Handle redirect after successful login
+  useEffect(() => {
+    if (success && !loading) {
+      // Wait a bit for profile to be fetched, then redirect
+      const redirectTimer = setTimeout(() => {
+        console.log('[AuthModal] Redirect effect triggered:', { success, loading, isAdmin, profile });
+        if (isAdmin) {
+          console.log('[AuthModal] Redirecting to admin dashboard');
+          router.push('/admin/dashboard');
+        } else {
+          console.log('[AuthModal] Redirecting to home page');
+          router.push('/');
+        }
+      }, 1500);
+
+      return () => clearTimeout(redirectTimer);
+    }
+  }, [success, isAdmin, loading, router]);
 
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    console.log('[AuthModal] Form submitted:', { mode, email });
     setError(null);
     setSuccess(null);
     setLoading(true);
 
     try {
       if (mode === 'signup') {
+        console.log('[AuthModal] Sign up mode');
         if (password !== confirmPassword) {
+          console.log('[AuthModal] Passwords do not match');
           setError('Passwords do not match');
           setLoading(false);
           return;
         }
+        console.log('[AuthModal] Calling signUp with email:', email);
         const { error } = await signUp(email, password);
         if (error) {
+          console.error('[AuthModal] Sign up error:', error);
           setError(error.message);
         } else {
+          console.log('[AuthModal] Sign up successful');
           setSuccess('Sign up successful! Please check your email to confirm your account.');
           setTimeout(() => {
             setEmail('');
@@ -49,10 +87,14 @@ export function AuthModal({ isOpen, onClose, initialMode = 'signin' }: AuthModal
           }, 2000);
         }
       } else {
+        console.log('[AuthModal] Sign in mode');
+        console.log('[AuthModal] Calling signIn with email:', email);
         const { error } = await signIn(email, password);
         if (error) {
+          console.error('[AuthModal] Sign in error:', error);
           setError(error.message);
         } else {
+          console.log('[AuthModal] Sign in successful');
           setSuccess('Sign in successful!');
           setTimeout(() => {
             setEmail('');
@@ -62,6 +104,7 @@ export function AuthModal({ isOpen, onClose, initialMode = 'signin' }: AuthModal
         }
       }
     } catch (err) {
+      console.error('[AuthModal] Unexpected error:', err);
       setError('An unexpected error occurred');
     } finally {
       setLoading(false);

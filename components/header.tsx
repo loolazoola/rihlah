@@ -12,6 +12,23 @@ export function Header() {
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
   const { user, signOut } = useAuth();
 
+  // Debug logging for header state
+  const handleSignInClick = () => {
+    console.log('[Header] Sign In button clicked');
+    setAuthMode('signin');
+    console.log('[Header] authMode set to: signin');
+    setAuthModalOpen(true);
+    console.log('[Header] authModalOpen set to: true');
+  };
+
+  const handleRegisterClick = () => {
+    console.log('[Header] Register button clicked');
+    setAuthMode('signup');
+    console.log('[Header] authMode set to: signup');
+    setAuthModalOpen(true);
+    console.log('[Header] authModalOpen set to: true');
+  };
+
   const navLinks = [
     { label: 'Home', href: '#home' },
     { label: 'Packages', href: '#packages' },
@@ -69,19 +86,13 @@ export function Header() {
                 <Button
                   variant="outline"
                   className="border-blue-400 text-blue-300 hover:bg-blue-500/10"
-                  onClick={() => {
-                    setAuthMode('signin');
-                    setAuthModalOpen(true);
-                  }}
+                  onClick={handleSignInClick}
                 >
                   Sign In
                 </Button>
                 <Button
                   className="bg-blue-500 hover:bg-blue-600 text-white"
-                  onClick={() => {
-                    setAuthMode('signup');
-                    setAuthModalOpen(true);
-                  }}
+                  onClick={handleRegisterClick}
                 >
                   Register
                 </Button>
@@ -134,6 +145,7 @@ export function Header() {
                     variant="outline"
                     className="flex-1 border-blue-400 text-blue-300 hover:bg-blue-500/10"
                     onClick={() => {
+                      console.log('[Header Mobile] Sign In button clicked');
                       setAuthMode('signin');
                       setAuthModalOpen(true);
                       setIsOpen(false);
@@ -144,6 +156,7 @@ export function Header() {
                   <Button
                     className="flex-1 bg-blue-500 hover:bg-blue-600 text-white"
                     onClick={() => {
+                      console.log('[Header Mobile] Register button clicked');
                       setAuthMode('signup');
                       setAuthModalOpen(true);
                       setIsOpen(false);
